@@ -425,9 +425,9 @@ body.ondark #next{background:#fbfbf2;color:#13242e}body.ondark #next path{stroke
       <text x="160" y="110" text-anchor="middle" font-size="13" style="fill:#bfe3ee">assistant</text>
       <g class="sl t1"><rect x="6" y="28" width="96" height="34" rx="10" fill="#fff" stroke="#13242e" stroke-width="2"/><text x="54" y="50" text-anchor="middle" font-size="14" font-weight="800">Routing</text></g>
       <g class="sl t2"><rect x="6" y="124" width="96" height="34" rx="10" fill="#fff" stroke="#13242e" stroke-width="2"/><text x="54" y="146" text-anchor="middle" font-size="14" font-weight="800">P&amp;ID reader</text></g>
-      <g class="sr t3"><rect x="218" y="78" width="96" height="34" rx="10" fill="#fff" stroke="#13242e" stroke-width="2"/><text x="266" y="100" text-anchor="middle" font-size="14" font-weight="800">GA drawing</text></g>
+      <g class="sr t3"><rect x="218" y="78" width="96" height="34" rx="10" fill="#fff" stroke="#13242e" stroke-width="2"/><text x="266" y="100" text-anchor="middle" font-size="14" font-weight="800">GA drawing</text><text x="266" y="128" text-anchor="middle" font-size="12" font-weight="800" style="fill:#d6127e">in progress</text></g>
       <text x="160" y="190" text-anchor="middle" font-size="15" font-weight="800" class="err" style="fill:#d6127e">Error: I have no drawing tool</text>
-      <text x="160" y="190" text-anchor="middle" font-size="15" font-weight="800" class="okt" style="fill:#0d7a6c">Line routed, GA drawn</text>
+      <text x="160" y="190" text-anchor="middle" font-size="15" font-weight="800" class="okt" style="fill:#0d7a6c">Line routed. GA: in progress</text>
     </svg></div>
     <p class="ans">Only if we give it tools. Without tools, <b>you get an error</b>. With tools, <em>the work gets done</em>.</p>
     <span class="term">Tech name: MCP tools</span>
@@ -607,7 +607,7 @@ body.ondark #next{background:#fbfbf2;color:#13242e}body.ondark #next path{stroke
       <li><span>1</span>Our design guide and procedures go in</li>
       <li><span>2</span>Tool: Routing</li>
       <li><span>3</span>Tool: P&amp;ID reader</li>
-      <li><span>4</span>Tool: GA drawing</li>
+      <li><span>4</span>Tool: GA drawing (in progress)</li>
     </ol>
     <p class="ans">One tool at a time, each tested before the next. With every step, <em>it knows our company better</em>.</p>
   </div>
@@ -726,7 +726,7 @@ $('#can').innerHTML=CAN.map(([h,t],i)=>`<div style="--i:${i}"><b>${esc(h)}</b>${
 /* neural map */
 const DEP=[
  ['Process','eng',['Line sizing','Relief valve sizing','Heat and mass balance check','HAZOP action tracker']],
- ['Piping','eng',['Auto-routing by 36 rules','P&ID reader','GA drawing','Clash and design review','Equipment from vendor drawings','Material take-off'],1],
+ ['Piping','eng',['Auto-routing by 36 rules','P&ID reader','GA drawing (in progress)','Clash and design review','Equipment from vendor drawings','Material take-off'],1],
  ['Stress','eng',['Stress analysis B31.3','Critical line list','Support placement','Nozzle loads vs vendor limits']],
  ['Civil & Steel','eng',['Pipe rack loads from stress','Foundation sizing','Steel member check','Concrete and rebar take-off']],
  ['Mechanical','eng',['Datasheet reader','Vendor drawing vs datasheet','Pump and tank sizing','Nozzle orientation']],
