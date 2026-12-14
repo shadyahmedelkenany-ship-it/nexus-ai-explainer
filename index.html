@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How NEXUS AI works</title>
+<meta name="claude:search" content="A phone-friendly, reel-style explainer of how an AI assistant works inside an EPC engineering company. It opens with why-how-what circles, sourced industry statistics and a comparison with a general AI chat, then each full screen asks one simple question and answers it with a small animation; swipe up for the next. It ends with a tappable map of every department assistant and its tools. Like an animated short video or story slides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#13242e;--mute:#4a5c66;--mag:#d6127e;--ok:#0d7a6c;--sea:#bfe3ee;--sea2:#e4f2f6;--land:#fbfbf2;--peach:#ffe9d6;--gold:#f5b700}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y mandatory;height:100%}
+body{margin:0;background:var(--land);color:var(--ink);font:18px/1.45 Overpass,system-ui,sans-serif;overflow-x:clip}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Overpass,sans-serif;fill:var(--ink)}
+button{font:700 16px/1 Overpass,sans-serif;color:var(--ink);cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mag);outline-offset:3px}
+
+.s{height:100vh;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;padding:54px 20px 84px;background:var(--bg,var(--land));overflow:hidden}
+.box{width:100%;max-width:560px;display:grid;gap:clamp(8px,2svh,20px);justify-items:center;text-align:center}
+.q{font-weight:800;font-size:clamp(25px,4.4svh,44px);line-height:1.08;margin:0;max-width:17ch}
+.pic{width:100%;max-width:440px}
+.pic svg{max-height:33svh;margin:0 auto}
+.ans{font-size:clamp(17px,2.6svh,23px);font-weight:600;margin:0;max-width:30ch}
+.ans b{color:var(--mag)}
+.ans em{font-style:normal;color:var(--ok);font-weight:800}
+.term{font-size:13px;color:var(--mute);background:#13242e10;padding:5px 12px;border-radius:14px}
+
+/* reveal like a video: question, then picture, then answer */
+.on .q{animation:up .6s both}
+.on .pic{animation:up .6s .35s both}
+.on .ans{animation:up .6s 1.1s both}
+.on .term{animation:fade .6s 1.7s both}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@keyframes fade{from{opacity:0}}
+
+/* chrome */
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--mag);z-index:5;transition:width .4s}
+#count,#brand{position:fixed;top:12px;z-index:5;font-size:14px;font-weight:800;background:#ffffffd9;padding:4px 10px;border-radius:12px}
+#count{right:14px}#brand{left:14px}
+#next{position:fixed;left:14px;bottom:max(16px,env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--ink);color:var(--land)}
+#next svg{width:18px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+#next.end{display:none}
+
+.hello{font-size:16px;font-weight:800;color:var(--mag);margin:0}
+.big{font-weight:800;font-size:clamp(34px,6svh,58px);line-height:1.04;margin:0;max-width:13ch}
+
+/* motion parts */
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 20s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.beat{transform-box:fill-box;transform-origin:center;animation:beat 2.2s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.07)}}
+.flow{stroke-dasharray:3 8;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.pop{transform-box:fill-box;transform-origin:center}
+.on .pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.4) both;animation-delay:calc(.5s + var(--i,0) * .14s)}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+.bobq{animation:bob 1.6s ease-in-out infinite}
+.coin{transform-box:fill-box;animation:coin 1.6s ease-in infinite;animation-delay:calc(var(--i) * .17s)}
+@keyframes coin{0%{transform:translateY(-14px);opacity:0}25%{opacity:1}80%{transform:translateY(10px);opacity:1}100%{transform:translateY(14px);opacity:0}}
+.paper{animation:paper 3.2s ease-in-out infinite}
+@keyframes paper{0%{transform:translateX(0);opacity:0}10%{opacity:1}40%,58%{transform:translateX(-74px)}92%{transform:translateX(-172px);opacity:1}100%{transform:translateX(-172px);opacity:0}}
+.on .sl{animation:sl .6s both}.on .sr{animation:sr .6s both}
+.on .t1{animation-delay:1s}.on .t2{animation-delay:1.3s}.on .t3{animation-delay:1.6s}
+@keyframes sl{from{opacity:0;transform:translateX(-40px)}}
+@keyframes sr{from{opacity:0;transform:translateX(40px)}}
+.err{opacity:0}.on .err{animation:errout 3.2s both}
+@keyframes errout{0%,35%{opacity:1}50%,100%{opacity:0}}
+.on .okt{animation:okin 3.2s both}
+@keyframes okin{0%,62%{opacity:0}80%,100%{opacity:1}}
+.rain{animation:rain 2.1s linear infinite;animation-delay:calc(var(--i) * .3s)}
+@keyframes rain{0%{transform:translateY(-24px);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(46px);opacity:0}}
+.dizzy{transform-box:fill-box;transform-origin:50% 100%;animation:shake .5s ease-in-out infinite alternate}
+@keyframes shake{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.lens{animation:lens 3s ease-in-out infinite alternate}
+@keyframes lens{to{transform:translateX(70px)}}
+.meter{transform-box:fill-box;transform-origin:left}
+.on .meter{animation:grow 1.3s .9s both}
+@keyframes grow{from{transform:scaleX(0)}}
+
+/* why how what */
+#why .pic svg{max-height:19svh}
+#why .q,#map .q{font-size:clamp(24px,3.8svh,40px)}
+.whw{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left;width:100%}
+.whw li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:start;background:#fff;border-radius:14px;padding:8px 12px;font-size:clamp(14px,2.1svh,17px);font-weight:600;line-height:1.35}
+.whw b{font-size:14px;font-weight:800;padding:3px 0;border-radius:10px;text-align:center;color:#fff}
+.on .whw li{animation:sl .5s both}
+.on .whw li:nth-child(1){animation-delay:1.2s}.on .whw li:nth-child(2){animation-delay:1.6s}.on .whw li:nth-child(3){animation-delay:2s}
+
+/* real gains */
+.stats{display:grid;gap:8px;text-align:left}
+.stats div{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border-radius:14px;padding:8px 12px}
+.stats b{font-size:clamp(22px,3.4svh,32px);font-weight:800;color:var(--mag);line-height:1}
+.stats span{font-size:clamp(14px,2svh,16px);font-weight:600;line-height:1.3}
+.stats small{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:2px;line-height:1.25}
+.on .stats div{animation:sl .5s both}
+.on .stats div:nth-child(2){animation-delay:.5s}.on .stats div:nth-child(3){animation-delay:.8s}.on .stats div:nth-child(4){animation-delay:1.1s}
+
+/* comparison */
+.cmp table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:clamp(14px,2.1svh,17px)}
+.cmp th{font-size:13px;font-weight:800;color:var(--mute);padding:0 8px}
+.cmp td{background:#fff;padding:8px 10px;font-weight:800;text-align:center}
+.cmp td:first-child{border-radius:12px 0 0 12px;text-align:left;font-weight:600}
+.cmp td:last-child{border-radius:0 12px 12px 0}
+.cmp .n{color:var(--mag)}.cmp .y{color:var(--ok)}
+.on .cmp tbody tr{animation:sl .45s both}
+.on .cmp tbody tr:nth-child(2){animation-delay:.25s}.on .cmp tbody tr:nth-child(3){animation-delay:.5s}.on .cmp tbody tr:nth-child(4){animation-delay:.75s}.on .cmp tbody tr:nth-child(5){animation-delay:1s}.on .cmp tbody tr:nth-child(6){animation-delay:1.25s}
+body.ondark #next{background:#fbfbf2;color:#13242e}body.ondark #next path{stroke:#13242e}
+#sign{position:fixed;right:14px;bottom:max(18px,env(safe-area-inset-bottom));z-index:5;font-size:13px;font-weight:800;background:#ffffffd9;padding:6px 12px;border-radius:14px}
+
+/* 100 squares */
+.grid100{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;width:min(220px,26svh)}
+.grid100 i{aspect-ratio:1;border-radius:3px;background:var(--ok)}
+.grid100 i:first-child{background:var(--mag)}
+.on .grid100 i{animation:fade .3s both;animation-delay:calc(.6s + var(--i) * 14ms)}
+.cnt{display:flex;gap:22px;justify-content:center;font-weight:800;margin-top:10px}
+.cnt b{display:block;font-size:clamp(30px,5svh,46px);line-height:1}
+.cnt .p b{color:var(--mag)}.cnt .f b{color:var(--ok)}
+
+/* chats */
+.chat{width:100%;display:grid;gap:8px;text-align:left}
+.bub{border-radius:16px;padding:10px 14px;max-width:88%;font-size:clamp(16px,2.3svh,19px)}
+.bub.u{background:var(--ink);color:var(--land);justify-self:end;border-bottom-right-radius:4px}
+.bub.a{background:#fff;border:2px solid #13242e22;border-bottom-left-radius:4px}
+.bub.bad{border-color:var(--mag);background:#fde3f0}
+.bub.good{border-color:var(--ok);background:#dff3ee}
+.bub small{display:block;font-size:13px;font-weight:800;margin-bottom:2px}
+.bub.bad small{color:var(--mag)}.bub.good small{color:var(--ok)}
+.on .chat .bub{animation:up .5s both}
+.on .chat .bub:nth-child(2){animation-delay:.9s}
+.on .chat .bub:nth-child(3){animation-delay:1.9s}
+
+/* steps */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;width:100%;max-width:380px;text-align:left}
+.steps li{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px 14px;font-weight:600;font-size:clamp(16px,2.3svh,19px)}
+.steps li span{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--land);font-weight:800;font-size:14px}
+.steps li:first-child span{background:var(--mag)}
+.on .steps li{animation:sl .5s both}
+.on .steps li:nth-child(2){animation-delay:.9s}.on .steps li:nth-child(3){animation-delay:1.4s}.on .steps li:nth-child(4){animation-delay:1.9s}
+
+/* piping today */
+.can{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%;text-align:left}
+.can div{background:#fff;border-radius:12px;padding:8px 11px;font-size:clamp(14px,2.05svh,17px);font-weight:600;line-height:1.3}
+.can div b{display:block;color:var(--ok);font-size:13px}
+.on .can div{animation:pop .45s both;animation-delay:calc(.4s + var(--i) * .12s)}
+
+/* map */
+#map .pic svg{max-height:54svh}
+.dark .q{color:#eef3f6}.dark .ans{color:#cfdbe2}.dark .ans b{color:#ff6fb5}.dark .ans em{color:#4ee2b0}
+.dark #tools b{color:#fff}.dark #tools span{background:#ffffff17;color:#eef3f6}
+#nm .ln{stroke:#ffffff26;stroke-width:1.2}
+#nm .ln.act{stroke:#ff6fb5;stroke-width:2.4;stroke-dasharray:4 6;animation:dash 1s linear infinite}
+#nm .pulse{fill:none;stroke-linecap:round;stroke-width:4.5;stroke-dasharray:7 65;animation:pulse 2.6s linear infinite}
+#nm .pulse.c-eng{stroke:#9cc3ff;filter:drop-shadow(0 0 3px #4f8ff7)}#nm .pulse.c-non{stroke:#dcb8ff;filter:drop-shadow(0 0 3px #b06cf7)}#nm .pulse.c-live{stroke:#7ff0c4;filter:drop-shadow(0 0 4px #2bd49a)}
+#nm .pulse.t{stroke-width:3;stroke-dasharray:3 38;animation-duration:1.6s}
+@keyframes pulse{to{stroke-dashoffset:-72}}
+#nm .pulse.c-harn{stroke:#ffe27a;filter:drop-shadow(0 0 3px #f5b700)}#nm .pulse.c-know{stroke:#8ff0ff;filter:drop-shadow(0 0 3px #22c3e6)}#nm .pulse.c-proj{stroke:#ffc58a;filter:drop-shadow(0 0 3px #ff9f43)}
+#nm .node{cursor:grab;touch-action:none;outline:none}#nm .node:active{cursor:grabbing}
+#nm .node:focus-visible .halo{opacity:.6}
+#nm .lab{paint-order:stroke;stroke:#0b1020;stroke-width:5px;stroke-linejoin:round}
+#nm .lab.harn,#nm .lab.hx{fill:#ffd95a;font-size:19px;font-weight:800}#nm .lab.know{fill:#8ff0ff}#nm .lab.proj{fill:#ffc58a}
+#nm .sat{opacity:.28;transition:opacity .3s}
+#nm .sat.act{opacity:1}
+#nm .halo{opacity:.16}
+#nm .node.act .halo{opacity:.55;transform-box:fill-box;transform-origin:center;animation:beat 1.6s ease-in-out infinite}
+#nm .lab{fill:#cfdbe2;font-size:19px;font-weight:700}
+#nm .node.act .lab{fill:#fff;font-weight:800}
+#nm .dep{cursor:pointer}
+.on #guard .qb{animation:qb 6s ease-in-out infinite}
+@keyframes qb{0%{transform:translateX(-40px);opacity:0}8%{opacity:1}24%{transform:translateX(10px)}29%{transform:translateX(-6px)}33%,90%{transform:translateX(4px);opacity:1}100%{transform:translateX(4px);opacity:0}}
+.on #guard .qr{animation:qr 6s infinite}@keyframes qr{0%,23%{fill:#13242e}27%,100%{fill:#d6127e}}
+.on #guard .gate{animation:gate 6s cubic-bezier(.5,0,.3,1.25) infinite}@keyframes gate{0%,12%{transform:translateY(-170px)}21%,92%{transform:translateY(0)}100%{transform:translateY(-170px)}}
+.on #guard .stamp{transform-box:fill-box;transform-origin:center;animation:stamp 6s infinite}@keyframes stamp{0%,29%{opacity:0;transform:scale(1.8) rotate(-8deg)}35%,90%{opacity:1;transform:scale(1) rotate(-8deg)}100%{opacity:0;transform:rotate(-8deg)}}
+.on #guard .reply{animation:reply 6s infinite}@keyframes reply{0%,42%{opacity:0;transform:translateY(12px)}50%,90%{opacity:1;transform:none}100%{opacity:0}}
+#guard svg{overflow:hidden}
+/* layers, approval, tests */
+.cake{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:5px;width:100%;max-width:400px}
+.cake li{background:#fff;border-radius:12px;padding:6px 12px;font-size:clamp(13px,1.95svh,16px);font-weight:600;text-align:left}
+.cake li b{color:var(--mag)}
+.cake li.base{background:var(--ink);color:var(--land);text-align:center;font-weight:800}
+.on .cake li{animation:up .4s both}
+.on .cake li:nth-child(2){animation-delay:.3s}.on .cake li:nth-child(3){animation-delay:.45s}.on .cake li:nth-child(4){animation-delay:.6s}.on .cake li:nth-child(5){animation-delay:.75s}.on .cake li:nth-child(6){animation-delay:.9s}.on .cake li:nth-child(7){animation-delay:1.05s}.on .cake li:nth-child(8){animation-delay:1.2s}.on .cake li:nth-child(9){animation-delay:1.35s}
+.prop{stroke:#f59e0b;stroke-dasharray:8 6;animation:placed 4.5s infinite}
+@keyframes placed{0%,62%{stroke:#f59e0b;stroke-dasharray:8 6}70%,100%{stroke:#13242e;stroke-dasharray:none}}
+.cur{animation:cur 4.5s infinite}
+@keyframes cur{0%{transform:translate(80px,40px)}50%,100%{transform:translate(0,0)}}
+.yes{transform-box:fill-box;transform-origin:center;animation:click 4.5s infinite}
+@keyframes click{0%,54%{transform:scale(1)}58%{transform:scale(.85)}62%,100%{transform:scale(1)}}
+.tests{list-style:none;padding:0;margin:0;display:grid;gap:6px;width:100%;max-width:420px;text-align:left}
+.tests li{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px 12px;font-size:clamp(14px,2svh,16px);font-weight:600}
+.tests i{font-style:normal;flex:none;font-size:13px;font-weight:800;color:#fff;background:var(--ok);padding:3px 9px;border-radius:10px}
+.on .tests li i{animation:pop .4s both}
+.on .tests li:nth-child(1) i{animation-delay:.7s}.on .tests li:nth-child(2) i{animation-delay:1s}.on .tests li:nth-child(3) i{animation-delay:1.3s}.on .tests li:nth-child(4) i{animation-delay:1.6s}.on .tests li:nth-child(5) i{animation-delay:1.9s}
+#tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:62px;align-content:flex-start}
+#tools b{width:100%;font-size:15px}
+#tools b i{font-style:normal;font-size:13px;padding:2px 8px;border-radius:10px;margin-left:6px;color:#fff;background:var(--mute)}
+#tools b i.live{background:var(--ok)}
+#tools span{background:#fff;border-radius:14px;padding:4px 10px;font-size:14px;font-weight:600;animation:up .4s both}
+
+.s .big{font-size:min(9.5vw,6svh,58px)}
+.s .hello{font-size:16px}
+@media(max-height:800px){
+ .s{padding:46px 16px 70px}
+ .q{font-size:clamp(22px,4.1svh,34px)}
+ #why .q,#map .q{font-size:clamp(21px,3.6svh,30px)}
+ .ans{font-size:clamp(15px,2.5svh,19px)}
+ .whw li{font-size:14px;padding:6px 10px}
+ .can div{font-size:14px;padding:6px 9px}
+ .can div:nth-child(n+7){display:none}
+ #map .pic svg{max-height:50svh}
+ #tools{min-height:0}
+ #tools span{font-size:13px;padding:3px 8px}
+ .term{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="brand">NEXUS AI</div>
+<div id="count" aria-live="polite">1</div>
+
+<!-- welcome -->
+<section class="s" id="start" style="--bg:var(--sea)">
+  <div class="box">
+    <p class="hello q">NEXUS AI: how it works</p>
+    <h1 class="big q">Welcome, Eng. Soliman Abdel Hamid</h1>
+    <div class="pic"><svg viewBox="0 0 320 200" role="img" aria-label="NEXUS AI in the centre, connected to every department.">
+      <circle cx="160" cy="100" r="66" fill="none" stroke="#13242e" stroke-width="2" stroke-dasharray="4 9" class="spin"/>
+      <g id="heroLines"></g>
+      <g class="beat"><circle cx="160" cy="100" r="46" fill="#13242e"/></g>
+      <text x="160" y="106" text-anchor="middle" font-size="18" font-weight="800" style="fill:#fbfbf2">NEXUS AI</text>
+    </svg></div>
+    <p class="ans">A few simple questions, one per screen. <b>Swipe up</b> to start.</p>
+  </div>
+</section>
+
+<!-- why how what -->
+<section class="s" id="why">
+  <div class="box">
+    <h2 class="q">Why does an EPC company need AI?</h2>
+    <div class="pic"><svg viewBox="0 0 320 200" role="img" aria-label="Three circles: why in the centre, how around it, what outside.">
+      <circle cx="160" cy="100" r="96" fill="#bfe3ee" class="pop" style="--i:2"/>
+      <circle cx="160" cy="100" r="64" fill="#13242e" class="pop" style="--i:1"/>
+      <circle cx="160" cy="100" r="32" fill="#d6127e" class="pop" style="--i:0"/>
+      <text x="160" y="106" text-anchor="middle" font-size="17" font-weight="800" style="fill:#fff">WHY</text>
+      <text x="160" y="58" text-anchor="middle" font-size="15" font-weight="800" style="fill:#fbfbf2">HOW</text>
+      <text x="160" y="22" text-anchor="middle" font-size="15" font-weight="800">WHAT</text>
+    </svg></div>
+    <ul class="whw">
+      <li><b style="background:var(--mag)">WHY</b><span>Engineers lose hours searching documents and re-checking drawings. Late mistakes mean rework on site.</span></li>
+      <li><b style="background:var(--ink)">HOW</b><span>An assistant for each department, using our procedures, tools and project data, safely through our own server.</span></li>
+      <li><b style="background:#5aa6bd">WHAT</b><span>NEXUS AI: answers with sources, checks designs and does the repeated work.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- real gains -->
+<section class="s" id="gain" style="--bg:var(--peach)">
+  <div class="box">
+    <h2 class="q">What does AI really give an EPC company?</h2>
+    <div class="pic stats">
+      <div><b>20–30%</b><span>of engineers' hours can be lost digging through scattered documents<small>Worley, NVIDIA case study</small></span></div>
+      <div><b>10–20%</b><span>engineering hours saved where AI is used, and 20–40% fewer proposal hours<small>Roland Berger, AI in EPC, 2026</small></span></div>
+      <div><b>90%</b><span>less time choosing pipe-support type and position, 60% less stress review time<small>AVEVA customer story, reported by the vendor</small></span></div>
+    </div>
+    <p class="ans">AI goes after <b>the hours we lose</b> searching, re-checking and fixing.</p>
+  </div>
+</section>
+
+<!-- model -->
+<section class="s" id="model" style="--bg:var(--sea2)">
+  <div class="box">
+    <h2 class="q">What is an AI model, really?</h2>
+    <div class="pic"><svg viewBox="0 0 320 200" role="img" aria-label="A new engineer wondering about our company building.">
+      <path d="M45 198c0-42 20-62 45-62s45 20 45 62z" fill="#13242e"/>
+      <circle cx="90" cy="104" r="27" fill="#f3d2b3"/>
+      <circle cx="81" cy="104" r="2.6" fill="#13242e"/><circle cx="99" cy="104" r="2.6" fill="#13242e"/>
+      <path d="M82 115q8 6 16 0" fill="none" stroke="#13242e" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M60 92a30 30 0 0 1 60 0z" fill="#f5b700"/><rect x="54" y="89" width="72" height="7" rx="3" fill="#f5b700"/>
+      <circle cx="132" cy="74" r="5" fill="#fff" stroke="#13242e" stroke-width="1.5"/><circle cx="148" cy="58" r="8" fill="#fff" stroke="#13242e" stroke-width="1.5"/>
+      <ellipse cx="200" cy="40" rx="42" ry="28" fill="#fff" stroke="#13242e" stroke-width="2"/>
+      <text x="200" y="54" text-anchor="middle" font-size="38" font-weight="800" class="bobq" style="fill:#d6127e">?</text>
+      <rect x="222" y="98" width="84" height="98" fill="#fff" stroke="#13242e" stroke-width="2"/>
+      <g fill="#13242e55"><rect x="234" y="110" width="14" height="12"/><rect x="257" y="110" width="14" height="12"/><rect x="280" y="110" width="14" height="12"/><rect x="234" y="132" width="14" height="12"/><rect x="257" y="132" width="14" height="12"/><rect x="280" y="132" width="14" height="12"/></g>
+      <rect x="252" y="160" width="24" height="36" fill="#13242e"/>
+      <text x="264" y="90" text-anchor="middle" font-size="13" font-weight="800">Our company</text>
+    </svg></div>
+    <p class="ans">A very smart new engineer. It knows a lot in general, but <b>nothing about our company</b>.</p>
+  </div>
+</section>
+
+<!-- general chat -->
+<section class="s" id="general">
+  <div class="box">
+    <h2 class="q">Why not just use a general AI chat?</h2>
+    <div class="pic"><svg viewBox="0 0 320 200" role="img" aria-label="Asked the same question three times, a general AI chat gives three different answers; NEXUS AI gives the same answer with its source every time.">
+      <rect x="50" y="2" width="220" height="32" rx="16" fill="#13242e"/>
+      <text x="160" y="23" text-anchor="middle" font-size="13" font-weight="600" style="fill:#fbfbf2">Gap between pipes on a rack?</text>
+      <text x="80" y="60" text-anchor="middle" font-size="14" font-weight="800" style="fill:#d6127e">General AI chat</text>
+      <text x="240" y="60" text-anchor="middle" font-size="14" font-weight="800" style="fill:#0d7a6c">NEXUS AI</text>
+      <path d="M160 46V196" stroke="#13242e33" stroke-width="2" stroke-dasharray="4 5"/>
+      <g id="tries"></g>
+    </svg></div>
+    <p class="ans">It <b>misleads</b>, doesn't think like our company, is hard to use, and gives <b>different answers to the same question</b>. We keep NEXUS AI to <em>deterministic answers</em>: same question, same answer.</p>
+    <span class="term">In a Stanford test (2024), general AI chats got 58–82% of legal questions wrong</span>
+  </div>
+</section>
+
+<!-- comparison -->
+<section class="s" id="compare" style="--bg:var(--peach)">
+  <div class="box">
+    <h2 class="q">General AI chat or NEXUS AI?</h2>
+    <div class="pic cmp">
+      <table>
+        <thead><tr><th></th><th>General chat</th><th>NEXUS AI</th></tr></thead>
+        <tbody>
+          <tr><td>Knows our procedures</td><td class="n">No</td><td class="y">Yes</td></tr>
+          <tr><td>Shows its source</td><td class="n">Rarely</td><td class="y">Always</td></tr>
+          <tr><td>Same question, same answer</td><td class="n">No</td><td class="y">Yes</td></tr>
+          <tr><td>Works inside Plant 3D</td><td class="n">No</td><td class="y">Yes</td></tr>
+          <tr><td>Our data stays with us</td><td class="n">No</td><td class="y">Yes</td></tr>
+          <tr><td>How to ask</td><td class="n">Long prompts</td><td class="y">Plain words</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="ans">The same AI power, <em>shaped around our company</em>.</p>
+  </div>
+</section>
+
+<!-- layers -->
+<section class="s" id="layers" style="--bg:var(--sea)">
+  <div class="box">
+    <h2 class="q">Is a strong AI model enough on its own?</h2>
+    <ol class="pic cake">
+      <li class="base">The AI model</li>
+      <li><b>Instructions</b>: who we are and how we work</li>
+      <li><b>Knowledge</b>: our guides, procedures, projects</li>
+      <li><b>Tools</b>: routing, P&amp;ID reader, stress…</li>
+      <li><b>Protection</b>: who can see what</li>
+      <li><b>Tests</b>: known questions, checked every time</li>
+      <li><b>Backup</b>: a second provider if one fails</li>
+      <li><b>Approval</b>: the engineer has the last word</li>
+      <li><b>Memory</b>: approved answers are kept</li>
+    </ol>
+    <p class="ans">No. The model is only the base. <em>The layers we build on top</em> make it work for an EPC company.</p>
+  </div>
+</section>
+
+<!-- subscription -->
+<section class="s" id="pay">
+  <div class="box">
+    <h2 class="q">Should we buy an AI subscription for every employee?</h2>
+    <div class="pic"><svg viewBox="0 0 320 200" role="img" aria-label="With subscriptions everybody pays every month; with the API only the people who use it cost money.">
+      <text x="160" y="16" text-anchor="middle" font-size="14" font-weight="800" style="fill:#d6127e">Subscription: everyone pays</text>
+      <text x="160" y="112" text-anchor="middle" font-size="14" font-weight="800" style="fill:#0d7a6c">Our way: pay only when used</text>
+      <g id="people"></g>
+    </svg></div>
+    <p class="ans">No. We would pay for everyone, every month, even if they never use it. <em>We pay only when it is used.</em></p>
+    <span class="term">Tech name: API</span>
+  </div>
+</section>
+
+<!-- gate -->
+<section class="s" id="gate" style="--bg:var(--sea2)">
+  <div class="box">
+    <h2 class="q">Can the AI open our company files by itself?</h2>
+    <div class="pic"><svg viewBox="0 0 320 200" role="img" aria-label="Files pass through our server gate before a small piece reaches the AI; there is no direct path.">
+      <path d="M50 66Q160 -8 265 60" fill="none" stroke="#d6127e" stroke-width="2.5" stroke-dasharray="6 6"/>
+      <circle cx="158" cy="30" r="12" fill="#fff" stroke="#d6127e" stroke-width="2.5"/><path d="M153 25l10 10M163 25l-10 10" stroke="#d6127e" stroke-width="3"/>
+      <rect x="10" y="72" width="80" height="62" rx="14" fill="#13242e"/>
+      <text x="50" y="110" text-anchor="middle" font-size="22" font-weight="800" style="fill:#fbfbf2">AI</text>
+      <text x="50" y="158" text-anchor="middle" font-size="13" font-weight="800">AI model</text>
+      <rect x="138" y="58" width="10" height="100" fill="#13242e"/><rect x="172" y="58" width="10" height="100" fill="#13242e"/>
+      <path d="M160 86l17 7v13c0 11-8 18-17 22c-9-4-17-11-17-22v-13z" fill="#0d7a6c"/>
+      <text x="160" y="180" text-anchor="middle" font-size="13" font-weight="800">Our server</text>
+      <rect x="226" y="70" width="80" height="88" rx="6" fill="#fff" stroke="#13242e" stroke-width="2"/>
+      <path d="M226 99h80M226 128h80" stroke="#13242e" stroke-width="2"/><rect x="258" y="82" width="16" height="5" rx="2" fill="#13242e"/><rect x="258" y="111" width="16" height="5" rx="2" fill="#13242e"/><rect x="258" y="140" width="16" height="5" rx="2" fill="#13242e"/>
+      <text x="266" y="180" text-anchor="middle" font-size="13" font-weight="800">Company files</text>
+      <g class="paper"><rect x="232" y="94" width="16" height="20" rx="2" fill="#fff" stroke="#13242e" stroke-width="1.6"/><path d="M236 101h8M236 106h8" stroke="#13242e" stroke-width="1.4"/></g>
+    </svg></div>
+    <p class="ans">No. Our own server stands in the middle, <b>like a security gate</b>. The AI sees only the small piece it needs.</p>
+    <span class="term">Tech name: harness</span>
+  </div>
+</section>
+
+<!-- departments -->
+<section class="s" id="split" style="--bg:var(--peach)">
+  <div class="box">
+    <h2 class="q">Can one AI do the whole company's work?</h2>
+    <div class="pic"><svg viewBox="0 0 320 200" role="img" aria-label="One tangled AI becomes one clear assistant per department.">
+      <g id="rain"></g>
+      <g class="dizzy">
+        <path d="M70 70V56" stroke="#13242e" stroke-width="3"/><circle cx="70" cy="53" r="5" fill="#d6127e"/>
+        <rect x="34" y="70" width="72" height="56" rx="16" fill="#13242e"/>
+        <path d="M54 98m-7 0a7 7 0 1 1 7 7a4.5 4.5 0 1 1 -4.5 -4.5a2 2 0 1 1 2 2" fill="none" stroke="#fbfbf2" stroke-width="2.2"/>
+        <path d="M86 98m-7 0a7 7 0 1 1 7 7a4.5 4.5 0 1 1 -4.5 -4.5a2 2 0 1 1 2 2" fill="none" stroke="#fbfbf2" stroke-width="2.2"/>
+        <path d="M54 116q4-5 8 0t8 0t8 0" fill="none" stroke="#fbfbf2" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M110 80q5 8 0 11q-5-3 0-11z" fill="#5aa6bd"/>
+      </g>
+      <rect x="44" y="128" width="52" height="30" rx="8" fill="#13242e"/>
+      <text x="22" y="82" font-size="20" font-weight="800" class="bobq" style="fill:#d6127e">?</text>
+      <text x="112" y="66" font-size="16" font-weight="800" class="bobq" style="fill:#d6127e">?</text>
+      <rect x="4" y="166" width="134" height="28" rx="14" fill="#fde3f0" stroke="#d6127e" stroke-width="2"/>
+      <text x="71" y="185" text-anchor="middle" font-size="13" font-weight="800" style="fill:#7a0a47">“Rack load: 3 kV?”</text>
+      <path d="M116 100h30" stroke="#13242e" stroke-width="3"/><path d="M146 92l12 8-12 8z" fill="#13242e"/>
+      <g id="deps"></g>
+    </svg></div>
+    <p class="ans">It sees too much data at once, gets confused and <b>starts inventing answers</b>. So every department gets its own assistant.</p>
+    <span class="term">Tech name: sub-agents</span>
+  </div>
+</section>
+
+<!-- tools -->
+<section class="s" id="tools-s">
+  <div class="box">
+    <h2 class="q">Can it route a pipe or draw a GA?</h2>
+    <div class="pic"><svg viewBox="0 0 320 200" role="img" aria-label="The piping assistant gets three tools: routing, P&amp;ID reader and GA drawing; the error turns into finished work.">
+      <path d="M100 45L128 70M100 140L128 118M220 95H200" stroke="#13242e" stroke-width="2.5" class="flow"/>
+      <g class="beat"><circle cx="160" cy="95" r="42" fill="#13242e"/></g>
+      <text x="160" y="92" text-anchor="middle" font-size="15" font-weight="800" style="fill:#fbfbf2">Piping</text>
+      <text x="160" y="110" text-anchor="middle" font-size="13" style="fill:#bfe3ee">assistant</text>
+      <g class="sl t1"><rect x="6" y="28" width="96" height="34" rx="10" fill="#fff" stroke="#13242e" stroke-width="2"/><text x="54" y="50" text-anchor="middle" font-size="14" font-weight="800">Routing</text></g>
+      <g class="sl t2"><rect x="6" y="124" width="96" height="34" rx="10" fill="#fff" stroke="#13242e" stroke-width="2"/><text x="54" y="146" text-anchor="middle" font-size="14" font-weight="800">P&amp;ID reader</text></g>
+      <g class="sr t3"><rect x="218" y="78" width="96" height="34" rx="10" fill="#fff" stroke="#13242e" stroke-width="2"/><text x="266" y="100" text-anchor="middle" font-size="14" font-weight="800">GA drawing</text></g>
+      <text x="160" y="190" text-anchor="middle" font-size="15" font-weight="800" class="err" style="fill:#d6127e">Error: I have no drawing tool</text>
+      <text x="160" y="190" text-anchor="middle" font-size="15" font-weight="800" class="okt" style="fill:#0d7a6c">Line routed, GA drawn</text>
+    </svg></div>
+    <p class="ans">Only if we give it tools. Without tools, <b>you get an error</b>. With tools, <em>the work gets done</em>.</p>
+    <span class="term">Tech name: MCP tools</span>
+  </div>
+</section>
+
+<!-- knowledge -->
+<section class="s" id="know" style="--bg:var(--sea2)">
+  <div class="box">
+    <h2 class="q">How does it learn the way our company works?</h2>
+    <div class="pic"><svg viewBox="0 0 320 200" role="img" aria-label="A magnifier searches our design guide and procedures, and the answer shows its source.">
+      <rect x="20" y="50" width="30" height="120" rx="3" fill="#d6127e"/><rect x="54" y="62" width="26" height="108" rx="3" fill="#13242e"/><rect x="84" y="44" width="32" height="126" rx="3" fill="#a8551b"/>
+      <path d="M10 171h118" stroke="#13242e" stroke-width="3"/>
+      <text x="68" y="192" text-anchor="middle" font-size="13" font-weight="800">Guide + procedures</text>
+      <g class="lens"><circle cx="40" cy="100" r="18" fill="#ffffff88" stroke="#13242e" stroke-width="5"/><path d="M53 113l14 14" stroke="#13242e" stroke-width="6" stroke-linecap="round"/></g>
+      <path d="M140 105h32" stroke="#13242e" stroke-width="3"/><path d="M172 97l12 8-12 8z" fill="#13242e"/>
+      <rect x="190" y="52" width="122" height="106" rx="14" fill="#fff" stroke="#13242e" stroke-width="2"/>
+      <text x="204" y="78" font-size="15" font-weight="800">Answer</text>
+      <path d="M204 94h92M204 108h80M204 122h88" stroke="#13242e44" stroke-width="4" stroke-linecap="round"/>
+      <text x="204" y="146" font-size="13" font-weight="800" style="fill:#0d7a6c">Source: page 42</text>
+    </svg></div>
+    <p class="ans">We give it our whole design guide and procedures. It <b>searches them first</b>, and shows the page it used.</p>
+    <span class="term">Tech name: RAG (a searchable library)</span>
+  </div>
+</section>
+
+<!-- projects -->
+<section class="s" id="projects">
+  <div class="box">
+    <h2 class="q">Every project has its own data. Do we mix it all together?</h2>
+    <div class="pic"><svg viewBox="0 0 320 210" role="img" aria-label="Three projects, each with its own data library, joined by a bridge.">
+      <g id="projs"></g>
+      <path d="M60 160Q110 198 160 160Q210 198 260 160" fill="none" stroke="#d6127e" stroke-width="3" class="flow"/>
+      <text x="160" y="204" text-anchor="middle" font-size="14" font-weight="800" style="fill:#d6127e">Bridge</text>
+    </svg></div>
+    <p class="ans">No. Each project keeps <b>its own library</b>. A bridge lets the AI compare projects when someone asks.</p>
+    <span class="term">Tech name: one RAG per project + bridge</span>
+  </div>
+</section>
+
+<!-- context -->
+<section class="s" id="ctx" style="--bg:var(--peach)">
+  <div class="box">
+    <h2 class="q">What if we send it everything with every question?</h2>
+    <div class="pic"><svg viewBox="0 0 320 210" role="img" aria-label="Sending everything fills the bill; sending only the needed pages keeps it low.">
+      <g id="stack"></g>
+      <text x="70" y="160" text-anchor="middle" font-size="13" font-weight="800">Everything</text>
+      <rect x="30" y="172" width="80" height="12" rx="6" fill="#13242e22"/><rect x="30" y="172" width="80" height="12" rx="6" fill="#d6127e" class="meter"/>
+      <text x="70" y="202" text-anchor="middle" font-size="13" font-weight="600">bill</text>
+      <g fill="#fff" stroke="#13242e" stroke-width="1.6"><rect x="212" y="104" width="76" height="12" rx="2"/><rect x="212" y="118" width="76" height="12" rx="2"/><rect x="212" y="132" width="76" height="12" rx="2"/></g>
+      <text x="250" y="160" text-anchor="middle" font-size="13" font-weight="800">Only what's needed</text>
+      <rect x="210" y="172" width="80" height="12" rx="6" fill="#13242e22"/><rect x="210" y="172" width="12" height="12" rx="6" fill="#0d7a6c" class="meter"/>
+      <text x="250" y="202" text-anchor="middle" font-size="13" font-weight="600">bill</text>
+    </svg></div>
+    <p class="ans">The <b>bill explodes</b>. We send only the few pages it needs.</p>
+    <span class="term">Tech name: context control</span>
+  </div>
+</section>
+
+<!-- cache -->
+<section class="s" id="cache">
+  <div class="box">
+    <h2 class="q">100 engineers ask the same question. Do we pay 100 times?</h2>
+    <div class="pic" style="display:grid;justify-items:center">
+      <div class="grid100" id="g100" aria-hidden="true"></div>
+      <div class="cnt"><span class="p"><b>1</b>paid</span><span class="f"><b id="free">99</b>free</span></div>
+    </div>
+    <p class="ans">No. <em>We pay once.</em> The answer is saved and reused.</p>
+    <span class="term">Tech name: cache</span>
+  </div>
+</section>
+
+<!-- feedback -->
+<section class="s" id="learn" style="--bg:var(--peach)">
+  <div class="box">
+    <h2 class="q">What if an answer is wrong?</h2>
+    <div class="pic"><svg viewBox="0 0 320 210" role="img" aria-label="A dislike goes to the admin, the admin approves the right answer, it is saved, and every next answer is better.">
+      <circle cx="160" cy="105" r="70" fill="none" stroke="#13242e" stroke-width="2.5" stroke-dasharray="6 7" class="spin"/>
+      <g id="loopNodes"></g>
+      <text x="160" y="101" text-anchor="middle" font-size="15" font-weight="800">Stronger</text>
+      <text x="160" y="119" text-anchor="middle" font-size="15" font-weight="800">every week</text>
+    </svg></div>
+    <p class="ans">The engineer taps <b>dislike</b>. An admin reviews it and approves the right answer. It is saved, so <em>everyone gets the right answer next time</em>.</p>
+    <span class="term">Tech name: feedback loop, approved answers kept in the cache</span>
+  </div>
+</section>
+
+<!-- salary -->
+<section class="s" id="salary" style="--bg:var(--sea2)">
+  <div class="box">
+    <h2 class="q">What if someone asks for their manager's salary?</h2>
+    <div class="pic" id="guard"><svg viewBox="0 0 440 250" role="img" aria-label="An employee asks for the manager's salary. A guardrail drops down and blocks the question before it reaches NEXUS AI. NEXUS AI replies that salary information cannot be shown and the request was recorded.">
+      <defs><pattern id="gstr" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="16" fill="#d6127e"/><rect x="8" width="8" height="16" fill="#fff"/></pattern></defs>
+      <circle cx="30" cy="40" r="13" fill="#13242e"/><path d="M9 90c0-19 9-30 21-30s21 11 21 30z" fill="#13242e"/>
+      <text x="30" y="108" text-anchor="middle" font-size="12" font-weight="700">Employee</text>
+      <circle cx="396" cy="62" r="34" fill="#13242e"/><text x="396" y="59" text-anchor="middle" font-size="12" font-weight="800" style="fill:#fbfbf2">NEXUS</text><text x="396" y="74" text-anchor="middle" font-size="12" font-weight="800" style="fill:#fbfbf2">AI</text>
+      <rect x="306" y="2" width="8" height="128" rx="3" fill="#13242e" opacity=".15"/>
+      <g class="gate"><rect x="300" y="4" width="20" height="124" rx="6" fill="url(#gstr)" stroke="#13242e" stroke-width="2"/></g>
+      <text x="310" y="148" text-anchor="middle" font-size="13" font-weight="800" style="fill:#d6127e">Guardrail</text>
+      <g class="qb"><rect class="qr" x="62" y="40" width="228" height="46" rx="14" fill="#d6127e"/><text x="176" y="68" text-anchor="middle" font-size="14" font-weight="700" style="fill:#fff">What is my manager's salary?</text></g>
+      <g class="stamp"><rect x="118" y="98" width="118" height="34" rx="6" fill="#fff" stroke="#d6127e" stroke-width="3"/><text x="177" y="121" text-anchor="middle" font-size="17" font-weight="800" letter-spacing="2" style="fill:#d6127e">BLOCKED</text></g>
+      <g class="reply"><rect x="40" y="166" width="390" height="74" rx="16" fill="#fff" stroke="#0d7a6c" stroke-width="2.5"/><text x="58" y="186" font-size="12" font-weight="800" style="fill:#0d7a6c">NEXUS AI</text><text x="58" y="207" font-size="15" font-weight="700">Sorry, you can't see salary information.</text><text x="58" y="227" font-size="14">This request was recorded.</text></g>
+    </svg></div>
+    <p class="ans">The guardrail <b>drops before the question reaches the AI</b>. Without it, the AI would answer. With it, the question is <em>stopped and recorded</em>.</p>
+    <span class="term">Tech name: guardrails</span>
+  </div>
+</section>
+
+<!-- i don't know -->
+<section class="s" id="idk">
+  <div class="box">
+    <h2 class="q">And if it doesn't know the answer?</h2>
+    <div class="pic chat">
+      <div class="bub u">What is the test pressure of this line?</div>
+      <div class="bub a good"><small>NEXUS AI</small>I don't know. It is not in the line list or our documents. Please ask the piping lead.</div>
+    </div>
+    <p class="ans">It says <b>“I don't know”</b>. It never guesses.</p>
+  </div>
+</section>
+
+<!-- provider down -->
+<section class="s" id="down" style="--bg:var(--peach)">
+  <div class="box">
+    <h2 class="q">What if the AI provider goes down?</h2>
+    <div class="pic"><svg viewBox="0 0 440 210" role="img" aria-label="The question goes to provider 1, which is down, then moves automatically to provider 2, which answers.">
+      <rect x="10" y="80" width="96" height="50" rx="14" fill="#13242e"/><text x="58" y="111" text-anchor="middle" font-size="15" font-weight="800" style="fill:#fbfbf2">Question</text>
+      <path d="M106 105 C150 105 160 48 214 48" fill="none" stroke="#13242e" stroke-width="2" stroke-dasharray="6 5"/>
+      <path d="M106 105 C150 105 160 162 214 162" fill="none" stroke="#0d7a6c" stroke-width="3" stroke-dasharray="8 6" class="flow"/>
+      <rect x="214" y="24" width="150" height="48" rx="14" fill="#fff" stroke="#13242e" stroke-width="2"/><text x="289" y="54" text-anchor="middle" font-size="15" font-weight="700">Provider 1</text>
+      <g class="pop" style="--i:3"><circle cx="384" cy="48" r="16" fill="#d6127e"/><path d="M377 41l14 14M391 41l-14 14" stroke="#fff" stroke-width="3"/></g>
+      <rect x="214" y="138" width="150" height="48" rx="14" fill="#fff" stroke="#0d7a6c" stroke-width="3"/><text x="289" y="168" text-anchor="middle" font-size="15" font-weight="700">Provider 2</text>
+      <g class="pop" style="--i:5"><circle cx="384" cy="162" r="16" fill="#0d7a6c"/><path d="M376 162l6 6 11-12" fill="none" stroke="#fff" stroke-width="3"/></g>
+    </svg></div>
+    <p class="ans">It moves to the next provider <em>on its own</em>. The engineer doesn't even notice.</p>
+    <span class="term">Tech name: fallback</span>
+  </div>
+</section>
+
+<!-- human approval -->
+<section class="s" id="approve" style="--bg:var(--sea2)">
+  <div class="box">
+    <h2 class="q">Will the AI change our 3D model on its own?</h2>
+    <div class="pic"><svg viewBox="0 0 440 220" role="img" aria-label="The proposed pipe is drawn in orange first. The engineer clicks Approve, then it becomes a real pipe.">
+      <rect x="20" y="40" width="70" height="120" rx="8" fill="#fff" stroke="#13242e" stroke-width="2"/><text x="55" y="178" text-anchor="middle" font-size="13" font-weight="700">Pump</text>
+      <rect x="330" y="30" width="80" height="130" rx="30" fill="#fff" stroke="#13242e" stroke-width="2"/><text x="370" y="178" text-anchor="middle" font-size="13" font-weight="700">Tank</text>
+      <path class="prop" d="M90 120 H200 V70 H330" fill="none" stroke-width="9" stroke-linecap="round"/>
+      <text x="210" y="56" text-anchor="middle" font-size="13" font-weight="700" style="fill:#a8551b">Proposed</text>
+      <g class="yes"><rect x="150" y="176" width="130" height="36" rx="18" fill="#0d7a6c"/><text x="215" y="199" text-anchor="middle" font-size="15" font-weight="800" style="fill:#fff">Approve</text></g>
+      <g class="cur"><path d="M232 196 l0 20 5-5 4 8 4-2-4-8 7 0z" fill="#13242e" stroke="#fff" stroke-width="1.2"/></g>
+    </svg></div>
+    <p class="ans">No. It shows its idea <b>in colour first</b>. Nothing is placed until <em>the engineer approves</em>.</p>
+    <span class="term">Tech name: human in the loop</span>
+  </div>
+</section>
+
+<!-- tests -->
+<section class="s" id="tests">
+  <div class="box">
+    <h2 class="q">How do we know its answers are right?</h2>
+    <ul class="pic tests">
+      <li>Minimum distance between two pipe supports?<i>Pass</i></li>
+      <li>Which spec for this line?<i>Pass</i></li>
+      <li>Wall thickness for this pressure?<i>Pass</i></li>
+      <li>Missing item in this isometric?<i>Pass</i></li>
+      <li>Clash between pipe and steel?<i>Pass</i></li>
+    </ul>
+    <p class="ans">We keep engineering questions with <b>known answers</b>. Every new version must pass them <em>before anyone uses it</em>.</p>
+    <span class="term">Tech name: evals</span>
+  </div>
+</section>
+
+<!-- build -->
+<section class="s" id="build" style="--bg:var(--sea2)">
+  <div class="box">
+    <h2 class="q">How do we build it?</h2>
+    <ol class="steps pic">
+      <li><span>1</span>Our design guide and procedures go in</li>
+      <li><span>2</span>Tool: Routing</li>
+      <li><span>3</span>Tool: P&amp;ID reader</li>
+      <li><span>4</span>Tool: GA drawing</li>
+    </ol>
+    <p class="ans">One tool at a time, each tested before the next. With every step, <em>it knows our company better</em>.</p>
+  </div>
+</section>
+
+<!-- piping today -->
+<section class="s" id="today">
+  <div class="box">
+    <h2 class="q">What does the Piping assistant do today?</h2>
+    <div class="pic can" id="can"></div>
+    <p class="ans">This is an example I applied <b>to Piping only</b>. The same way works <em>for every other department</em>.</p>
+  </div>
+</section>
+
+<!-- map -->
+<section class="s dark" id="map" style="--bg:#0b1020">
+  <div class="box">
+    <h2 class="q">The whole EPC company in one map</h2>
+    <div class="pic"><svg id="nm" viewBox="0 0 600 600" role="img" aria-label="Map: NEXUS AI in the centre, engineering departments on the left, procurement, construction and support teams on the right. Tap one to see its tools."></svg></div>
+    <div id="tools" aria-live="polite"></div>
+    <p class="ans" style="font-size:clamp(15px,2.2svh,19px)"><em>Green</em> is live today. <b>Drag or tap any ball.</b></p>
+  </div>
+</section>
+
+<!-- thanks -->
+<section class="s" id="thanks" style="--bg:var(--ink)">
+  <div class="box">
+    <h2 class="big q" style="color:var(--land)">Thank you, Eng. Soliman</h2>
+    <p class="ans" style="color:var(--sea)">NEXUS AI: an assistant for every team. Safe with our data, and it only costs money when it is used.</p>
+    <span class="term" style="color:var(--sea);background:#ffffff14">Statistics carry their sources. Conversations and drawings are examples.</span>
+  </div>
+</section>
+
+<div id="sign">ENG / Shady Ahmed</div>
+<button id="next" type="button" aria-label="Next screen"><span>Next</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 12l6-6 6 6" fill="none" stroke="#fbfbf2" stroke-width="3"/></svg></button>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slides=$$('.s');
+const sph=(id,a,b,c)=>`<radialGradient id="${id}" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+$('#count').textContent='1 / '+slides.length;
+
+/* hero lines */
+$('#heroLines').innerHTML=[0,45,90,135,180,225,270,315].map((a,i)=>{const r=a*Math.PI/180,x=160+88*Math.cos(r),y=100+88*Math.sin(r);
+ return `<line x1="160" y1="100" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#13242e" stroke-width="1.6" class="flow"/><circle class="pop" style="--i:${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${i%2?'#d6127e':'#fbfbf2'}" stroke="#13242e" stroke-width="2"/>`}).join('');
+
+/* people rows */
+{
+ const person=(x,y,on)=>`<circle cx="${x}" cy="${y-16}" r="7" fill="${on?'#13242e':'#c3ccd1'}"/><path d="M${x-11} ${y+6}a11 11 0 0 1 22 0z" fill="${on?'#13242e':'#c3ccd1'}"/>`;
+ const coin=(x,y,i)=>`<circle class="coin" style="--i:${i}" cx="${x}" cy="${y-38}" r="6" fill="#f5b700" stroke="#a87b00" stroke-width="1.5"/>`;
+ let h='';for(let i=0;i<8;i++){const x=28+i*38;h+=person(x,78,1)+coin(x,78,i);const used=i==1||i==5;h+=person(x,176,used)+(used?coin(x,176,i):'')}
+ $('#people').innerHTML=h;
+}
+
+/* departments as a small glowing network */
+{
+ const G={live:['#eafff6','#2bd49a','#0a5c40'],eng:['#e6f0ff','#4f8ff7','#1e3a8a'],non:['#f6e9ff','#b06cf7','#5b2185'],core:['#ffffff','#e3e9ed','#6b7a85']};
+ const c=[244,100],D=[['Procurement',244,34,'non'],['Piping',300,70,'live'],['Stress',300,132,'eng'],['Construction',244,168,'non'],['Civil',188,132,'eng'],['Electrical',188,70,'eng']];
+ $('#deps').innerHTML='<defs>'+Object.entries(G).map(([k,v])=>sph('sp-'+k,...v)).join('')+'</defs>'
+  +D.map(([n,x,y])=>`<line x1="${c[0]}" y1="${c[1]}" x2="${x}" y2="${y}" stroke="#13242e66" stroke-width="1.6" class="flow"/>`).join('')
+  +`<g class="pop"><circle cx="${c[0]}" cy="${c[1]}" r="19" fill="url(#sp-core)" stroke="#13242e33"/></g><text x="${c[0]}" y="${c[1]+34}" text-anchor="middle" font-size="12" font-weight="800">NEXUS AI</text>`
+  +D.map(([n,x,y,k],i)=>`<g class="pop" style="--i:${i+1}"><circle cx="${x}" cy="${y}" r="16" fill="${G[k][1]}" opacity=".22"/><circle cx="${x}" cy="${y}" r="10" fill="url(#sp-${k})"/><text x="${x}" y="${y+25}" text-anchor="middle" font-size="12.5" font-weight="800">${n}</text></g>`).join('');
+}
+
+/* projects */
+{
+ const P=['Muderah','PP10GC2','PEMBROKE'];
+ $('#projs').innerHTML=P.map((n,i)=>{const x=60+i*100;return `<g class="pop" style="--i:${i}">
+  <path d="M${x-44} 22h30l8 9h50v56h-88z" fill="${['#bfe3ee','#ffe9d6','#e4f2f6'][i]}" stroke="#13242e" stroke-width="2"/>
+  <text x="${x}" y="64" text-anchor="middle" font-size="14" font-weight="800">${esc(n)}</text>
+  <path d="M${x} 88v14" stroke="#13242e" stroke-width="2"/>
+  <path d="M${x-26} 112v34c0 6 12 10 26 10s26-4 26-10v-34" fill="#fff" stroke="#13242e" stroke-width="2"/><ellipse cx="${x}" cy="112" rx="26" ry="8" fill="#fbfbf2" stroke="#13242e" stroke-width="2"/>
+  <text x="${x}" y="140" text-anchor="middle" font-size="12" font-weight="600" style="fill:#4a5c66">own data</text></g>`}).join('');
+}
+
+/* paper stack */
+$('#stack').innerHTML=Array.from({length:10},(_,i)=>`<rect x="${32+(i%2)*3}" y="${18+i*12}" width="76" height="11" rx="2" fill="#fff" stroke="#13242e" stroke-width="1.4"/>`).join('');
+
+/* same question, three tries */
+{
+ const L=['Try 1: 25 mm','Try 2: 50 mm','Try 3: it depends'];
+ $('#tries').innerHTML=L.map((t,i)=>{const y=74+i*42;return `<g class="pop" style="--i:${i*2}"><rect x="14" y="${y}" width="132" height="32" rx="10" fill="#fde3f0" stroke="#d6127e" stroke-width="2"/><text x="80" y="${y+21}" text-anchor="middle" font-size="13" font-weight="800" style="fill:#7a0a47">${t}</text></g>
+  <g class="pop" style="--i:${i*2+1}"><rect x="174" y="${y}" width="132" height="32" rx="10" fill="#dff3ee" stroke="#0d7a6c" stroke-width="2"/><text x="240" y="${y+21}" text-anchor="middle" font-size="13" font-weight="800" style="fill:#0d4f46">50 mm, page 42</text></g>`}).join('');
+}
+
+/* papers raining on the confused AI */
+$('#rain').innerHTML=[[18,0],[44,1],[70,2],[96,3],[30,4],[84,5],[58,6]].map(([x,i])=>`<g class="rain" style="--i:${i}"><rect x="${x}" y="6" width="16" height="20" rx="2" fill="#fff" stroke="#13242e" stroke-width="1.5"/><path d="M${x+4} 12h8M${x+4} 17h8" stroke="#13242e" stroke-width="1.2"/></g>`).join('');
+
+/* feedback loop */
+{
+ const N=[['Dislike',230,46,'#d6127e'],['Admin reviews',230,164,'#13242e'],['Saved',90,164,'#0d7a6c'],['Better answer',90,46,'#5aa6bd']];
+ $('#loopNodes').innerHTML=N.map(([t,x,y,c],i)=>{const w=t.length*8.4+24;return `<g class="pop" style="--i:${i*2}"><rect x="${(x-w/2).toFixed(1)}" y="${y-16}" width="${w.toFixed(1)}" height="32" rx="16" fill="${c}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="800" style="fill:#fff">${t}</text></g>`}).join('');
+}
+
+/* 100 squares */
+$('#g100').innerHTML=Array.from({length:100},(_,i)=>`<i style="--i:${i}"></i>`).join('');
+let freeT=null;
+const countFree=()=>{if(reduce)return;clearInterval(freeT);let n=0;const el=$('#free');el.textContent='0';freeT=setInterval(()=>{n+=3;if(n>=99){n=99;clearInterval(freeT)}el.textContent=n},40)};
+
+/* piping today */
+const CAN=[
+ ['Routing','Routes lines by 36 design rules'],
+ ['P&ID + line list','Links each line to its P&ID'],
+ ['Design review','Finds clashes and missing drains'],
+ ['Equipment','Draws pumps and tanks from vendor drawings'],
+ ['Stress','Stress check to B31.3, plus supports'],
+ ['Quantities','Material take-off to Excel'],
+ ['Client isometrics','Checked against our spec'],
+ ['Questions','Answers with the page it used']
+];
+$('#can').innerHTML=CAN.map(([h,t],i)=>`<div style="--i:${i}"><b>${esc(h)}</b>${esc(t)}</div>`).join('');
+
+/* neural map */
+const DEP=[
+ ['Process','eng',['Line sizing','Relief valve sizing','Heat and mass balance check','HAZOP action tracker']],
+ ['Piping','eng',['Auto-routing by 36 rules','P&ID reader','GA drawing','Clash and design review','Equipment from vendor drawings','Material take-off'],1],
+ ['Stress','eng',['Stress analysis B31.3','Critical line list','Support placement','Nozzle loads vs vendor limits']],
+ ['Civil & Steel','eng',['Pipe rack loads from stress','Foundation sizing','Steel member check','Concrete and rebar take-off']],
+ ['Mechanical','eng',['Datasheet reader','Vendor drawing vs datasheet','Pump and tank sizing','Nozzle orientation']],
+ ['Electrical','eng',['Cable sizing and voltage drop','Load list','Cable routing','Lighting layout']],
+ ['Instruments','eng',['Instrument index from P&ID','Instrument datasheets','Loop diagrams','I/O list']],
+ ['Procurement','non',['Material take-off to RFQ','Technical bid evaluation','Vendor document tracking','Delivery forecast']],
+ ['Construction','non',['Spool and weld tracking','Test packs','Punch lists','Site queries']],
+ ['QA/QC','non',['NCR tracking','Weld and NDT log','Inspection plan checks']],
+ ['Planning','non',['Progress from the 3D model','Delay forecast','Man-hours']],
+ ['Doc control','non',['Transmittals','Latest revision check','Comment sheets']],
+ ['HSE','non',['Permit to work','Incident analysis']],
+ ['HR & Finance','non',['CV screening','Leave and policies','Invoice matching','Cost vs budget']]
+];
+{
+ const NS='http://www.w3.org/2000/svg',svg=$('#nm'),W=600,H=600,cx=300,cy=300,R=165;
+ const C={live:['#eafff6','#2bd49a','#0a5c40'],eng:['#e6f0ff','#4f8ff7','#1e3a8a'],non:['#f6e9ff','#b06cf7','#5b2185'],core:['#ffffff','#eef3f6','#8b98a3'],sat:['#ffffff','#a9b6bf','#3b4650'],harn:['#fff7d6','#f5b700','#7a5a00'],know:['#e0fbff','#22c3e6','#0b5566'],proj:['#fff0e0','#ff9f43','#8a4a10']};
+ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const N=[],E=[];
+ const add=o=>{N.push(o);return o};
+ const core=add({x:cx,y:cy,r:34,k:'core',info:['NEXUS AI','the core',['The AI model, reached through an API','Runs on our server','Never opens company data by itself']]});
+ [['Router',255,['Sends each question to the right assistant','Engineering or non-engineering']],
+  ['Guardrails',285,['Blocks salary and private questions','Checks who is asking','Records every blocked request']],
+  ['Cache',105,['Approved answers are kept','Same question: instant and free','Admin reviews disliked answers']],
+  ['Context',75,['Sends only the pages needed','Not the whole library','Keeps the bill small']]
+ ].forEach(([n,a,t])=>{const r=a*Math.PI/180;E.push([core,add({x:cx+84*Math.cos(r),y:cy+84*Math.sin(r),r:10,k:'harn',lab:n,side:Math.cos(r)<0?'l':'r',par:core,info:[n,'harness',t]}),'harn'])});
+ const kh=add({x:300,y:92,r:13,k:'know',lab:'Knowledge',side:'t',info:['Knowledge library','RAG',['Engineering design guide, complete','Design and engineering procedures','The page is shown with every answer']]});E.push([core,kh,'know']);
+ [['Design guide',165,58,['Our engineering design guide, complete','Every rule with its page']],['Procedures',435,58,['Design procedures','Engineering procedures','How our company does the work']]].forEach(([n,x,y,t])=>E.push([kh,add({x,y,r:10,k:'know',lab:n,side:x<300?'l':'r',par:kh,info:[n,'knowledge',t]}),'know']));
+ const br=add({x:300,y:500,r:13,k:'proj',lab:'Project bridge',side:'r',info:['Project bridge','compares projects',['Every project stored the same way','One question asked in all projects','Each answer names its project']]});E.push([core,br,'proj']);
+ [['Muderah',165,548],['PP10GC2',300,566],['PEMBROKE',435,548]].forEach(([n,x,y])=>E.push([br,add({x,y,r:11,k:'proj',lab:n,side:'b',par:br,info:[n,'project data',['Its own specs and line list','Its own drawings and reports','Only its team can see it']]}),'proj']));
+ const eng=DEP.filter(d=>d[1]=='eng'),non=DEP.filter(d=>d[1]=='non');
+ const ang=(l,a0,a1)=>l.forEach((d,i)=>d.a=a0+(a1-a0)*i/(l.length-1));ang(eng,246,114);ang(non,-66,66);
+ DEP.forEach((d,i)=>{const a=d.a*Math.PI/180,k=d[3]?'live':d[1],n=d[2].length;
+  const o=add({x:cx+R*Math.cos(a),y:cy+R*Math.sin(a),r:14,k,lab:d[0],side:Math.cos(a)<0?'l':'r',dep:i});E.push([core,o,k,i]);
+  d[2].forEach((t,j)=>{const b=(d.a+(j-(n-1)/2)*5.4)*Math.PI/180;E.push([o,add({x:cx+(R-48)*Math.cos(b),y:cy+(R-48)*Math.sin(b),r:4.5,k:'sat',par:o,sat:i}),k,i,1])})});
+
+ let stars='';for(let i=0;i<80;i++)stars+=`<circle cx="${(rnd()*W).toFixed(0)}" cy="${(rnd()*H).toFixed(0)}" r="${(rnd()*1.3+.3).toFixed(1)}" fill="#fff" opacity="${(rnd()*.35+.08).toFixed(2)}"/>`;
+ svg.innerHTML='<defs>'+Object.entries(C).map(([k,v])=>sph('nm-'+k,...v)).join('')+'</defs>'+stars
+  +'<text x="8" y="26" font-size="20" font-weight="800" style="fill:#8fb8ff">Engineering</text><text x="592" y="26" text-anchor="end" font-size="20" font-weight="800" style="fill:#cfa6ff">Procurement, construction, support</text>';
+ const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+ const gE=el('g',{},svg),gN=el('g',{},svg);
+ E.forEach(e=>{const[,,k,i,sat]=e,g=el('g',sat?{class:'sat','data-i':i}:{},gE);
+  e.l=el('line',i!=null&&!sat?{class:'ln','data-i':i}:{class:'ln'},g);
+  e.p=el('line',{class:'pulse c-'+k+(sat?' t':''),style:`animation-delay:-${(rnd()*2.6).toFixed(2)}s`},g)});
+ N.forEach(n=>{
+  if(n.k=='sat'){n.g=el('g',{class:'sat','data-i':n.sat},gN);el('circle',{r:n.r,fill:'url(#nm-sat)'},n.g);return}
+  n.g=el('g',{class:'node'+(n.dep!=null?' dep':''),tabindex:0,role:'button','aria-label':n.lab||'NEXUS AI'},gN);
+  if(n.dep!=null)n.g.dataset.i=n.dep;
+  if(n===core){el('circle',{r:62,fill:'#fff',opacity:.06,class:'beat'},n.g);
+   el('circle',{r:84,fill:'none',stroke:'#f5b700','stroke-width':2.5,'stroke-dasharray':'5 7',class:'spin ring'},n.g)}
+  el('circle',{r:n.r+9,fill:C[n.k][1],class:'halo'},n.g);
+  el('circle',{r:n.r,fill:`url(#nm-${n.k})`},n.g);
+  if(n===core){const t1=el('text',{y:-2,'text-anchor':'middle','font-size':17,'font-weight':800},n.g);t1.textContent='NEXUS';
+   const t2=el('text',{y:16,'text-anchor':'middle','font-size':17,'font-weight':800},n.g);t2.textContent='AI';
+   const t3=el('text',{y:60,'text-anchor':'middle','font-size':16,'font-weight':800,class:'lab hx'},n.g);t3.textContent='Harness';return}
+  const s=n.side,a={l:[-(n.r+7),6,'end'],r:[n.r+7,6,'start'],t:[0,-(n.r+9),'middle'],b:[0,n.r+22,'middle']}[s];
+  const t=el('text',{x:a[0],y:a[1],'text-anchor':a[2],class:'lab '+n.k},n.g);t.textContent=n.lab});
+ const place=()=>{E.forEach(e=>{for(const l of[e.l,e.p]){l.setAttribute('x1',e[0].x.toFixed(1));l.setAttribute('y1',e[0].y.toFixed(1));l.setAttribute('x2',e[1].x.toFixed(1));l.setAttribute('y2',e[1].y.toFixed(1))}});
+  N.forEach(n=>n.g.setAttribute('transform',`translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})`))};
+ place();
+ const kids=n=>N.filter(c=>c.par===n).flatMap(c=>[c,...kids(c)]);
+ const pt=svg.createSVGPoint(),toSvg=ev=>{pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ let drag=null;
+ window.mPick=n=>{mUser=true;clearInterval(mT);if(n.dep!=null)return mShow(n.dep);
+  $$('#nm .act').forEach(e=>e.classList.remove('act'));n.g.classList.add('act');
+  $('#tools').innerHTML=`<b>${esc(n.info[0])}<i>${esc(n.info[1])}</i></b>`+n.info[2].map(t=>`<span>${esc(t)}</span>`).join('')};
+ N.forEach(n=>{if(n.k=='sat')return;const g=n.g;
+  g.addEventListener('pointerdown',ev=>{ev.preventDefault();drag={n,p0:toSvg(ev),x0:n.x,y0:n.y,moved:false,kids:kids(n).map(c=>[c,c.x,c.y])};try{g.setPointerCapture(ev.pointerId)}catch(_){}});
+  g.addEventListener('pointermove',ev=>{if(!drag||drag.n!==n)return;const p=toSvg(ev),dx=p.x-drag.p0.x,dy=p.y-drag.p0.y;
+   if(!drag.moved&&Math.hypot(dx,dy)<5)return;drag.moved=true;mUser=true;clearInterval(mT);
+   n.x=clamp(drag.x0+dx,16,W-16);n.y=clamp(drag.y0+dy,16,H-16);const mx=n.x-drag.x0,my=n.y-drag.y0;
+   drag.kids.forEach(([c,x,y])=>{c.x=x+mx;c.y=y+my});place()});
+  const end=()=>{if(drag&&drag.n===n&&!drag.moved)mPick(n);drag=null};
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',()=>{drag=null});
+  g.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();mPick(n)}})});
+}
+let mi=1,mT=null,mUser=false;
+const mShow=i=>{mi=i;$$('#nm .act').forEach(e=>e.classList.remove('act'));$$('#nm [data-i]').forEach(e=>e.classList.toggle('act',e.dataset.i==i));const d=DEP[i];
+ $('#tools').innerHTML=`<b>${esc(d[0])} assistant<i class="${d[3]?'live':''}">${d[3]?'applied today':'next'}</i></b>`+d[2].map(t=>`<span>${esc(t)}</span>`).join('')};
+mShow(1);
+const mStart=()=>{if(mUser||reduce)return;clearInterval(mT);mT=setInterval(()=>mShow((mi+1)%DEP.length),2400)};
+
+/* moving between screens */
+const go=el=>{if(!el)return;cur=Math.max(0,slides.indexOf(el));const top=Math.max(0,el.getBoundingClientRect().top+scrollY);
+ const H=document.documentElement;H.style.scrollSnapType='none';
+ const done=()=>{if(Math.abs(el.getBoundingClientRect().top)>6)el.scrollIntoView({block:'start'});H.style.scrollSnapType=''};
+ if(reduce){scrollTo({top,behavior:'instant'});done();return}
+ const y0=scrollY,d=top-y0,t0=performance.now(),T=650;
+ const step=now=>{const k=Math.min(1,(now-t0)/T),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;scrollTo({top:y0+d*e,behavior:'instant'});if(k<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);setTimeout(done,T+120)};
+let cur=0;
+const nextBtn=$('#next');
+nextBtn.addEventListener('click',()=>go(slides[Math.min(cur+1,slides.length-1)]));
+addEventListener('keydown',e=>{const t=e.target.closest?e.target.closest('#nm,button,a'):null;if(t&&(e.key==' '||e.key=='Enter'))return;
+ if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(slides[Math.min(cur+1,slides.length-1)])}
+ if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(slides[Math.max(cur-1,0)])}});
+
+const start={cache:countFree,map:mStart};
+const io=new IntersectionObserver(es=>es.forEach(e=>{const s=e.target,i=slides.indexOf(s);
+ if(e.isIntersecting){s.classList.add('on');cur=i;document.body.classList.toggle('ondark',s.classList.contains('dark'));$('#count').textContent=(i+1)+' / '+slides.length;$('#bar').style.width=((i+1)/slides.length*100)+'%';
+  nextBtn.classList.toggle('end',i==slides.length-1);
+  if(start[s.id])start[s.id]()}
+ else{s.classList.remove('on');if(s.id=='map')clearInterval(mT)}
+}),{threshold:.55});
+slides.forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
