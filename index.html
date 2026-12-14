@@ -176,16 +176,10 @@ body.ondark #next{background:#fbfbf2;color:#13242e}body.ondark #next path{stroke
 .on #guard .stamp{transform-box:fill-box;transform-origin:center;animation:stamp 6s infinite}@keyframes stamp{0%,29%{opacity:0;transform:scale(1.8) rotate(-8deg)}35%,90%{opacity:1;transform:scale(1) rotate(-8deg)}100%{opacity:0;transform:rotate(-8deg)}}
 .on #guard .reply{animation:reply 6s infinite}@keyframes reply{0%,42%{opacity:0;transform:translateY(12px)}50%,90%{opacity:1;transform:none}100%{opacity:0}}
 #guard svg{overflow:hidden}
-.bars{width:100%;max-width:440px;display:grid;gap:16px;text-align:left}
-.br .bl{display:block;font-size:clamp(14px,2.1svh,17px);font-weight:700;margin-bottom:5px}
-.br .bl small{color:var(--ok);font-weight:800;font-size:inherit}
-.bt{display:flex;align-items:center;gap:10px}
-.bt i{display:block;flex:none;height:32px;width:calc(var(--w) * .74);min-width:6px;border-radius:0 6px 6px 0;background:var(--c)}
-.bt b{font-size:clamp(17px,2.6svh,22px);font-weight:800;white-space:nowrap}
-.on .bt i{animation:grow 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.35s + var(--i) * .3s)}
-.br .bt i{--i:inherit}
-@keyframes grow{from{width:0}}
-#cost .term{max-width:440px;line-height:1.35}
+#costg path{stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+.on #costg .ln1{animation:drawl 1s ease-out both .3s}.on #costg .ln2{animation:drawl 1.2s ease-out both 1s}.on #costg .ln3{animation:drawl 1.2s ease-out both 1.8s}
+.on #costg .lt1{animation:up .5s both .9s}.on #costg .lt2{animation:up .5s both 1.9s}.on #costg .lt3{animation:up .5s both 2.8s}.on #costg .ln4{animation:drawl 1s ease-out both .6s}.on #costg .lt4{animation:up .5s both 1.3s}
+@keyframes drawl{from{stroke-dashoffset:1}}
 /* layers, approval, tests */
 .cake{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:5px;width:100%;max-width:400px}
 .cake li{background:#fff;border-radius:12px;padding:6px 12px;font-size:clamp(13px,1.95svh,16px);font-weight:600;text-align:left}
@@ -514,15 +508,23 @@ body.ondark #next{background:#fbfbf2;color:#13242e}body.ondark #next path{stroke
 <section class="s" id="cost" style="--bg:var(--sea2)">
   <div class="box">
     <h2 class="q">What does each choice cost per month?</h2>
-    <div class="pic bars" role="img" aria-label="Example monthly cost: subscription for everyone 6,000 dollars; API 3,500 dollars; API with cache 700 dollars.">
-      <div class="br" style="--i:0"><span class="bl">Subscription for all 200 staff</span><div class="bt"><i style="--w:100%;--c:#d6127e" title="Subscription: $6,000 a month"></i><b>$6,000</b></div></div>
-      <div class="br" style="--i:1"><span class="bl">API: pay only when used</span><div class="bt"><i style="--w:58.7%;--c:#4a5c66" title="API: about $3,500 a month"></i><b>$3,500</b></div></div>
-      <div class="br" style="--i:2"><span class="bl">API + cache <small>(our way)</small></span><div class="bt"><i style="--w:11.7%;--c:#0d7a6c" title="API with cache: about $700 a month"></i><b>$700</b></div></div>
-    </div>
-    <p class="ans">The API costs a little over half. With the cache, <em>about a tenth</em>.</p>
-    <span class="term">Example estimate: 200 staff, 100 use it daily, 20 questions a day. List prices: business plan $30 a seat; mid-size model $3 / $15 per million tokens; repeated reading at 10%; half the questions answered from the cache.</span>
-  </div>
-</section>
+    <div class="pic"><svg id="costg" viewBox="0 0 640 330" role="img" aria-label="Monthly cost against how much the company uses AI: subscriptions are high from day one and stay flat; a local AI is high from day one and steps up when more servers are needed; the API grows with use; the API with cache grows much more slowly and stays lowest.">
+      <line x1="60" y1="290" x2="610" y2="290" stroke="#13242e" stroke-width="2"/>
+      <line x1="60" y1="290" x2="60" y2="20" stroke="#13242e" stroke-width="2"/>
+      <text x="610" y="318" text-anchor="end" font-size="17" font-weight="700" style="fill:#4a5c66">How much the company uses AI →</text>
+      <text x="0" y="0" text-anchor="end" font-size="17" font-weight="700" style="fill:#4a5c66" transform="translate(44 26) rotate(-90)">Monthly cost →</text>
+      <path class="ln1" d="M60 70H600" pathLength="1" stroke="#d6127e" stroke-width="5" fill="none"/>
+      <text class="lt1" x="72" y="56" font-size="21" font-weight="800" style="fill:#d6127e">Subscription: a seat for everyone</text>
+      <path class="ln4" d="M60 142H400V100H600" pathLength="1" stroke="#a8551b" stroke-width="5" fill="none"/>
+      <text class="lt4" x="72" y="128" font-size="21" font-weight="800" style="fill:#a8551b">Local AI: servers + a team</text>
+      <path class="ln2" d="M60 286L600 150" pathLength="1" stroke="#4a5c66" stroke-width="5" fill="none"/>
+      <text class="lt2" x="600" y="138" text-anchor="end" font-size="21" font-weight="800" style="fill:#4a5c66">API: pay per use</text>
+      <path class="ln3" d="M60 288L600 236" pathLength="1" stroke="#0d7a6c" stroke-width="5" fill="none"/>
+      <text class="lt3" x="600" y="222" text-anchor="end" font-size="21" font-weight="800" style="fill:#0d7a6c">API + cache</text>
+    </svg></div>
+    <p class="ans">A subscription costs the same <b>used or not</b>. A local AI needs <b>servers and a team</b>. The API follows real use, and the cache <em>keeps it lowest</em>.</p>
+    <span class="term">The shape of the cost, not a price quote.</span>
+  </div></section>
 
 <!-- feedback -->
 <section class="s" id="learn" style="--bg:var(--peach)">
